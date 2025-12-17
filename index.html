@@ -1,0 +1,555 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casino</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#1a1a2e;color:#fff;padding:15px}
+.container{max-width:600px;margin:0 auto}
+.header{background:#16213e;padding:20px;border-radius:10px;text-align:center;margin-bottom:20px}
+.solde{background:#0f3460;padding:20px;border-radius:10px;margin-bottom:20px}
+.solde input{width:100%;padding:12px;margin:10px 0;background:#16213e;border:2px solid #e94560;color:#fff;border-radius:5px;font-size:16px}
+.solde-display{font-size:32px;color:#4ecca3;font-weight:bold;text-align:center;margin:10px 0}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.tab{padding:15px;background:#16213e;border:none;color:#fff;border-radius:8px;cursor:pointer;font-size:16px;font-weight:bold}
+.tab.active{background:#e94560}
+.game{display:none;background:#0f3460;padding:20px;border-radius:10px;margin-bottom:20px}
+.game.active{display:block}
+.game h2{margin-bottom:20px;text-align:center}
+.input-group{margin:15px 0}
+.input-group label{display:block;margin-bottom:5px;font-size:14px}
+.input-group input{width:100%;padding:12px;background:#16213e;border:2px solid #e94560;color:#fff;border-radius:5px;font-size:16px}
+.mult-display{text-align:center;font-size:24px;color:#4ecca3;margin:10px 0}
+.mult-slider{width:100%;margin:10px 0}
+.quick-bets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.quick-btn{padding:10px;background:#16213e;border:2px solid #e94560;color:#fff;border-radius:5px;cursor:pointer;font-size:14px;font-weight:bold}
+.btn{width:100%;padding:15px;background:#e94560;border:none;color:#fff;border-radius:8px;cursor:pointer;font-size:18px;font-weight:bold;margin:10px 0}
+.btn:active{transform:scale(0.98)}
+.result{background:#16213e;padding:20px;border-radius:8px;text-align:center;font-size:20px;font-weight:bold;min-height:80px;display:flex;align-items:center;justify-content:center;margin:15px 0}
+.result.win{background:#27ae60;animation:pulse 0.5s}
+.result.lose{background:#c0392b;animation:shake 0.5s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.choice{padding:20px;background:#16213e;border:2px solid #e94560;border-radius:8px;text-align:center;cursor:pointer;font-weight:bold}
+.choice.selected{background:#e94560}
+.numbers{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:15px 0}
+.number{padding:10px;background:#16213e;border:2px solid #e94560;border-radius:5px;text-align:center;cursor:pointer;font-weight:bold}
+.number.selected{background:#4ecca3}
+.number.red{border-color:#c0392b}
+.number.black{border-color:#000}
+.number.green{border-color:#27ae60}
+.cards{display:flex;justify-content:center;gap:10px;margin:20px 0;flex-wrap:wrap}
+.card{width:60px;height:85px;background:#fff;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;color:#000}
+.card.red{color:#c0392b}
+.hand{margin:15px 0}
+.hand h3{margin-bottom:10px}
+.hand-total{font-size:20px;color:#e94560;text-align:center;margin:10px 0}
+.bj-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dice-display{display:flex;justify-content:center;gap:15px;margin:20px 0;flex-wrap:wrap}
+.die{width:70px;height:70px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold;color:#000}
+.coin{width:100px;height:100px;background:#ffd700;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;color:#000;margin:20px auto}
+.history{background:#0f3460;padding:15px;border-radius:10px;max-height:300px;overflow-y:auto;margin-bottom:20px}
+.history h3{margin-bottom:10px;color:#4ecca3}
+.history-item{padding:8px;margin:5px 0;border-radius:5px;font-size:14px}
+.history-item.win{background:#27ae60}
+.history-item.lose{background:#c0392b}
+.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.clear-history-btn{padding:8px 15px;background:#c0392b;border:none;color:#fff;border-radius:5px;cursor:pointer;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>🎰 CASINO 🎰</h1>
+</div>
+
+<div class="solde">
+<label>Argent Total (€)</label>
+<input type="number" id="totalMoney" value="10000" min="0">
+<div class="solde-display" id="balance">10000€</div>
+</div>
+
+<div class="tabs">
+<button class="tab active" onclick="showGame('coinflip')">🪙 Pile/Face</button>
+<button class="tab" onclick="showGame('roulette')">🎰 Roulette</button>
+<button class="tab" onclick="showGame('blackjack')">🃏 Blackjack</button>
+<button class="tab" onclick="showGame('dice')">🎲 Dés</button>
+</div>
+
+<div id="coinflip" class="game active">
+<h2>🪙 PILE OU FACE</h2>
+<div class="mult-display">Multiplicateur: <span id="cfMult">1.5</span>x</div>
+<input type="range" class="mult-slider" id="cfMultSlider" min="1" max="3" step="0.1" value="1.5" oninput="updateMult('cf')">
+<div class="input-group">
+<label>Mise (€)</label>
+<input type="number" id="cfBet" value="0" min="0">
+</div>
+<div class="quick-bets">
+<button class="quick-btn" onclick="addBet('cf',100)">+100</button>
+<button class="quick-btn" onclick="addBet('cf',500)">+500</button>
+<button class="quick-btn" onclick="addBet('cf',1000)">+1K</button>
+<button class="quick-btn" onclick="addBet('cf',5000)">+5K</button>
+</div>
+<div class="choices">
+<div class="choice" onclick="selectChoice('pile')">PILE</div>
+<div class="choice" onclick="selectChoice('face')">FACE</div>
+</div>
+<button class="btn" onclick="playCoinflip()">LANCER</button>
+<div id="cfCoin"></div>
+<div class="result" id="cfResult">Choisissez PILE ou FACE</div>
+</div>
+
+<div id="roulette" class="game">
+<h2>🎰 ROULETTE</h2>
+<div class="mult-display">Multiplicateur: <span id="rMult">3</span>x</div>
+<input type="range" class="mult-slider" id="rMultSlider" min="1" max="10" step="0.5" value="3" oninput="updateMult('r')">
+<div class="input-group">
+<label>Mise (€)</label>
+<input type="number" id="rBet" value="0" min="0">
+</div>
+<div class="quick-bets">
+<button class="quick-btn" onclick="addBet('r',100)">+100</button>
+<button class="quick-btn" onclick="addBet('r',500)">+500</button>
+<button class="quick-btn" onclick="addBet('r',1000)">+1K</button>
+<button class="quick-btn" onclick="addBet('r',5000)">+5K</button>
+</div>
+<label>Numéros (0-36)</label>
+<div class="numbers" id="rNumbers"></div>
+<button class="btn" style="background:#c0392b" onclick="clearRoulette()">Effacer</button>
+<label>Paris Spéciaux</label>
+<div class="choices" style="grid-template-columns:repeat(3,1fr)">
+<div class="choice" onclick="selectSpecial('rouge')">ROUGE</div>
+<div class="choice" onclick="selectSpecial('noir')">NOIR</div>
+<div class="choice" onclick="selectSpecial('pair')">PAIR</div>
+<div class="choice" onclick="selectSpecial('impair')">IMPAIR</div>
+<div class="choice" onclick="selectSpecial('1-18')">1-18</div>
+<div class="choice" onclick="selectSpecial('19-36')">19-36</div>
+</div>
+<button class="btn" onclick="spinRoulette()">TOURNER</button>
+<div class="result" id="rResult">Sélectionnez vos paris</div>
+</div>
+
+<div id="blackjack" class="game">
+<h2>🃏 BLACKJACK</h2>
+<div class="mult-display">Multiplicateur: <span id="bjMult">2</span>x</div>
+<input type="range" class="mult-slider" id="bjMultSlider" min="1" max="5" step="0.5" value="2" oninput="updateMult('bj')">
+<div class="input-group">
+<label>Mise (€)</label>
+<input type="number" id="bjBet" value="0" min="0">
+</div>
+<div class="quick-bets">
+<button class="quick-btn" onclick="addBet('bj',100)">+100</button>
+<button class="quick-btn" onclick="addBet('bj',500)">+500</button>
+<button class="quick-btn" onclick="addBet('bj',1000)">+1K</button>
+<button class="quick-btn" onclick="addBet('bj',5000)">+5K</button>
+</div>
+<button class="btn" id="bjDeal" onclick="dealBlackjack()">DISTRIBUER</button>
+<div class="hand">
+<h3>Croupier</h3>
+<div class="cards" id="dealerCards"></div>
+<div class="hand-total" id="dealerTotal"></div>
+</div>
+<div class="hand">
+<h3>Votre Main</h3>
+<div class="cards" id="playerCards"></div>
+<div class="hand-total" id="playerTotal"></div>
+</div>
+<div class="bj-actions">
+<button class="btn" id="bjHit" onclick="hitBlackjack()" disabled>TIRER</button>
+<button class="btn" id="bjStand" onclick="standBlackjack()" disabled>RESTER</button>
+</div>
+<div class="result" id="bjResult">Cliquez DISTRIBUER</div>
+</div>
+
+<div id="dice" class="game">
+<h2>🎲 DÉS</h2>
+<div class="mult-display">Multiplicateur: <span id="dMult">2.5</span>x</div>
+<input type="range" class="mult-slider" id="dMultSlider" min="1" max="10" step="0.5" value="2.5" oninput="updateMult('d')">
+<div class="input-group">
+<label>Mise (€)</label>
+<input type="number" id="dBet" value="0" min="0">
+</div>
+<div class="quick-bets">
+<button class="quick-btn" onclick="addBet('d',100)">+100</button>
+<button class="quick-btn" onclick="addBet('d',500)">+500</button>
+<button class="quick-btn" onclick="addBet('d',1000)">+1K</button>
+<button class="quick-btn" onclick="addBet('d',5000)">+5K</button>
+</div>
+<div class="input-group">
+<label>Nombre de dés</label>
+<input type="number" id="dCount" value="2" min="1" max="6">
+</div>
+<div class="input-group">
+<label>Prédiction du total</label>
+<input type="number" id="dPred" value="7" min="1" max="36">
+</div>
+<button class="btn" onclick="rollDice()">LANCER</button>
+<div class="dice-display" id="diceDisplay"></div>
+<div class="result" id="dResult">Entrez votre prédiction</div>
+</div>
+
+<div class="history">
+<div class="history-header">
+<h3>📜 HISTORIQUE</h3>
+<button class="clear-history-btn" onclick="clearHistory()">Effacer</button>
+</div>
+<div id="historyList"></div>
+</div>
+</div>
+
+<script>
+let balance=10000;
+let history=[];
+let coinChoice=null;
+let rouletteNums=[];
+let rouletteSpecial=null;
+let bjDeck=[];
+let bjPlayer=[];
+let bjDealer=[];
+let bjActive=false;
+
+const reds=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const blacks=[2,4,6,8,10,11,13,15,17,20,22,24,26,28,29,31,33,35];
+
+function init(){
+const saved=localStorage.getItem('balance');
+if(saved)balance=parseFloat(saved);
+document.getElementById('totalMoney').value=balance;
+updateBalance();
+generateRoulette();
+loadHistory();
+document.getElementById('totalMoney').addEventListener('input',e=>{
+balance=parseFloat(e.target.value)||0;
+updateBalance();
+});
+}
+
+function updateBalance(){
+document.getElementById('balance').textContent=balance.toFixed(2)+'€';
+localStorage.setItem('balance',balance);
+}
+
+function updateMult(game){
+const val=document.getElementById(game+'MultSlider').value;
+document.getElementById(game+'Mult').textContent=val;
+}
+
+function addBet(game,amount){
+const input=document.getElementById(game+'Bet');
+const current=parseFloat(input.value)||0;
+input.value=current+amount;
+}
+
+function showGame(game){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.game').forEach(g=>g.classList.remove('active'));
+event.target.classList.add('active');
+document.getElementById(game).classList.add('active');
+}
+
+function addHistory(game,bet,result,profit){
+const item={game,bet,result,profit,time:new Date().toLocaleTimeString()};
+history.unshift(item);
+if(history.length>100)history.pop();
+localStorage.setItem('history',JSON.stringify(history));
+renderHistory();
+}
+
+function loadHistory(){
+const saved=localStorage.getItem('history');
+if(saved)history=JSON.parse(saved);
+renderHistory();
+}
+
+function renderHistory(){
+const list=document.getElementById('historyList');
+list.innerHTML='';
+history.slice(0,30).forEach(item=>{
+const div=document.createElement('div');
+div.className='history-item '+(item.profit>=0?'win':'lose');
+div.textContent=`${item.time} | ${item.game} | ${item.bet}€ | ${item.result} | ${item.profit>=0?'+':''}${item.profit.toFixed(2)}€`;
+list.appendChild(div);
+});
+}
+
+function clearHistory(){
+if(confirm('Effacer tout l\'historique ?')){
+history=[];
+localStorage.removeItem('history');
+renderHistory();
+}
+}
+
+function selectChoice(choice){
+document.querySelectorAll('#coinflip .choice').forEach(c=>c.classList.remove('selected'));
+event.target.classList.add('selected');
+coinChoice=choice;
+}
+
+function playCoinflip(){
+const bet=parseFloat(document.getElementById('cfBet').value);
+const mult=parseFloat(document.getElementById('cfMultSlider').value);
+if(!coinChoice){alert('Choisissez PILE ou FACE');return}
+if(bet<=0||bet>balance){alert('Mise invalide');return}
+balance-=bet;
+const result=Math.random()<0.5?'pile':'face';
+const coinDiv=document.getElementById('cfCoin');
+coinDiv.innerHTML=`<div class="coin">${result.toUpperCase()}</div>`;
+const resDiv=document.getElementById('cfResult');
+let profit=-bet;
+if(result===coinChoice){
+const gain=bet*mult;
+balance+=bet+gain;
+profit=gain;
+resDiv.textContent=`🎉 ${result.toUpperCase()} - GAGNÉ! +${gain.toFixed(2)}€`;
+resDiv.className='result win';
+}else{
+resDiv.textContent=`❌ ${result.toUpperCase()} - PERDU! -${bet.toFixed(2)}€`;
+resDiv.className='result lose';
+}
+addHistory('Pile/Face',bet,profit>=0?'Gagné':'Perdu',profit);
+updateBalance();
+document.getElementById('cfBet').value=0;
+}
+
+function generateRoulette(){
+const grid=document.getElementById('rNumbers');
+for(let i=0;i<=36;i++){
+const div=document.createElement('div');
+div.className='number';
+if(i===0)div.classList.add('green');
+else if(reds.includes(i))div.classList.add('red');
+else div.classList.add('black');
+div.textContent=i;
+div.onclick=()=>{
+if(rouletteNums.includes(i)){
+rouletteNums=rouletteNums.filter(n=>n!==i);
+div.classList.remove('selected');
+}else{
+rouletteNums.push(i);
+div.classList.add('selected');
+}
+};
+grid.appendChild(div);
+}
+}
+
+function selectSpecial(type){
+document.querySelectorAll('#roulette .choices .choice').forEach(c=>c.classList.remove('selected'));
+event.target.classList.add('selected');
+rouletteSpecial=type;
+}
+
+function clearRoulette(){
+rouletteNums=[];
+rouletteSpecial=null;
+document.querySelectorAll('#rNumbers .number').forEach(n=>n.classList.remove('selected'));
+document.querySelectorAll('#roulette .choices .choice').forEach(c=>c.classList.remove('selected'));
+}
+
+function spinRoulette(){
+const bet=parseFloat(document.getElementById('rBet').value);
+const mult=parseFloat(document.getElementById('rMultSlider').value);
+if(rouletteNums.length===0&&!rouletteSpecial){alert('Sélectionnez un pari');return}
+if(bet<=0||bet>balance){alert('Mise invalide');return}
+balance-=bet;
+const result=Math.floor(Math.random()*37);
+let win=false;
+if(rouletteNums.includes(result))win=true;
+if(rouletteSpecial){
+if(rouletteSpecial==='rouge'&&reds.includes(result))win=true;
+if(rouletteSpecial==='noir'&&blacks.includes(result))win=true;
+if(rouletteSpecial==='pair'&&result!==0&&result%2===0)win=true;
+if(rouletteSpecial==='impair'&&result%2===1)win=true;
+if(rouletteSpecial==='1-18'&&result>=1&&result<=18)win=true;
+if(rouletteSpecial==='19-36'&&result>=19&&result<=36)win=true;
+}
+const resDiv=document.getElementById('rResult');
+let profit=-bet;
+if(win){
+const gain=bet*mult;
+balance+=bet+gain;
+profit=gain;
+resDiv.textContent=`🎉 ${result} - GAGNÉ! +${gain.toFixed(2)}€`;
+resDiv.className='result win';
+}else{
+resDiv.textContent=`❌ ${result} - PERDU! -${bet.toFixed(2)}€`;
+resDiv.className='result lose';
+}
+addHistory('Roulette',bet,profit>=0?'Gagné':'Perdu',profit);
+updateBalance();
+clearRoulette();
+document.getElementById('rBet').value=0;
+}
+
+function createDeck(){
+const suits=['♠','♥','♦','♣'];
+const values=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const deck=[];
+for(let s of suits){
+for(let v of values){
+deck.push({v,s,val:v==='A'?11:['J','Q','K'].includes(v)?10:parseInt(v)});
+}
+}
+return deck.sort(()=>Math.random()-0.5);
+}
+
+function calcHand(hand){
+let total=0;
+let aces=0;
+for(let c of hand){
+total+=c.val;
+if(c.v==='A')aces++;
+}
+while(total>21&&aces>0){
+total-=10;
+aces--;
+}
+return total;
+}
+
+function renderCard(card){
+const div=document.createElement('div');
+div.className='card';
+if(['♥','♦'].includes(card.s))div.classList.add('red');
+div.textContent=card.v+card.s;
+return div;
+}
+
+function dealBlackjack(){
+const bet=parseFloat(document.getElementById('bjBet').value);
+if(bet<=0||bet>balance){alert('Mise invalide');return}
+balance-=bet;
+bjDeck=createDeck();
+bjPlayer=[bjDeck.pop(),bjDeck.pop()];
+bjDealer=[bjDeck.pop(),bjDeck.pop()];
+bjActive=true;
+const pCards=document.getElementById('playerCards');
+const dCards=document.getElementById('dealerCards');
+pCards.innerHTML='';
+dCards.innerHTML='';
+bjPlayer.forEach(c=>pCards.appendChild(renderCard(c)));
+dCards.appendChild(renderCard(bjDealer[0]));
+const hidden=document.createElement('div');
+hidden.className='card';
+hidden.textContent='?';
+dCards.appendChild(hidden);
+document.getElementById('playerTotal').textContent='Total: '+calcHand(bjPlayer);
+document.getElementById('dealerTotal').textContent='Total: '+bjDealer[0].val;
+document.getElementById('bjHit').disabled=false;
+document.getElementById('bjStand').disabled=false;
+document.getElementById('bjDeal').disabled=true;
+document.getElementById('bjResult').textContent='TIRER ou RESTER?';
+document.getElementById('bjResult').className='result';
+updateBalance();
+if(calcHand(bjPlayer)===21)standBlackjack();
+}
+
+function hitBlackjack(){
+const card=bjDeck.pop();
+bjPlayer.push(card);
+document.getElementById('playerCards').appendChild(renderCard(card));
+const total=calcHand(bjPlayer);
+document.getElementById('playerTotal').textContent='Total: '+total;
+if(total>21)endBlackjack(false,'Vous dépassez 21!');
+else if(total===21)standBlackjack();
+}
+
+function standBlackjack(){
+document.getElementById('bjHit').disabled=true;
+document.getElementById('bjStand').disabled=true;
+const dCards=document.getElementById('dealerCards');
+dCards.innerHTML='';
+bjDealer.forEach(c=>dCards.appendChild(renderCard(c)));
+let dTotal=calcHand(bjDealer);
+document.getElementById('dealerTotal').textContent='Total: '+dTotal;
+while(dTotal<17){
+const card=bjDeck.pop();
+bjDealer.push(card);
+dCards.appendChild(renderCard(card));
+dTotal=calcHand(bjDealer);
+document.getElementById('dealerTotal').textContent='Total: '+dTotal;
+}
+const pTotal=calcHand(bjPlayer);
+if(dTotal>21)endBlackjack(true,'Croupier dépasse 21!');
+else if(pTotal>dTotal)endBlackjack(true,'Vous gagnez!');
+else if(pTotal<dTotal)endBlackjack(false,'Croupier gagne!');
+else endBlackjack(null,'Égalité!');
+}
+
+function endBlackjack(win,msg){
+const bet=parseFloat(document.getElementById('bjBet').value);
+const mult=parseFloat(document.getElementById('bjMultSlider').value);
+const resDiv=document.getElementById('bjResult');
+let profit=-bet;
+if(win===true){
+const gain=bet*mult;
+balance+=bet+gain;
+profit=gain;
+resDiv.textContent=`🎉 ${msg} +${gain.toFixed(2)}€`;
+resDiv.className='result win';
+}else if(win===false){
+resDiv.textContent=`❌ ${msg} -${bet.toFixed(2)}€`;
+resDiv.className='result lose';
+}else{
+balance+=bet;
+profit=0;
+resDiv.textContent=`🤝 ${msg}`;
+resDiv.className='result';
+}
+addHistory('Blackjack',bet,profit>=0?'Gagné':'Perdu',profit);
+updateBalance();
+document.getElementById('bjDeal').disabled=false;
+document.getElementById('bjBet').value=0;
+bjActive=false;
+}
+
+function rollDice(){
+const bet=parseFloat(document.getElementById('dBet').value);
+const mult=parseFloat(document.getElementById('dMultSlider').value);
+const count=parseInt(document.getElementById('dCount').value);
+const pred=parseInt(document.getElementById('dPred').value);
+if(bet<=0||bet>balance){alert('Mise invalide');return}
+if(count<1||count>6){alert('1-6 dés');return}
+balance-=bet;
+const dice=[];
+let total=0;
+for(let i=0;i<count;i++){
+const val=Math.floor(Math.random()*6)+1;
+dice.push(val);
+total+=val;
+}
+const display=document.getElementById('diceDisplay');
+display.innerHTML='';
+dice.forEach(d=>{
+const div=document.createElement('div');
+div.className='die';
+div.textContent=d;
+display.appendChild(div);
+});
+const resDiv=document.getElementById('dResult');
+let profit=-bet;
+if(total===pred){
+const gain=bet*mult;
+balance+=bet+gain;
+profit=gain;
+resDiv.textContent=`🎉 Total: ${total} - GAGNÉ! +${gain.toFixed(2)}€`;
+resDiv.className='result win';
+}else{
+resDiv.textContent=`❌ Total: ${total} (prédit: ${pred}) - PERDU! -${bet.toFixed(2)}€`;
+resDiv.className='result lose';
+}
+addHistory('Dés',bet,profit>=0?'Gagné':'Perdu',profit);
+updateBalance();
+document.getElementById('dBet').value=0;
+}
+
+init();
+</script>
+</body>
+</html>
+```
